@@ -46,6 +46,7 @@ def main():
     x = guitar_like(4)
     try:
         dry, _ = run(ch, x)
+        dry2, _ = run(ch, x)  # the plugin's own processing without a model, for comparison
         ch.save_state()
         t0 = time.perf_counter()
         params = ch.set_state(0, nam.set_files(ch.slots[0].state, model=model, ir=ir))
@@ -54,10 +55,14 @@ def main():
         wet, ms = run(ch, x)
         ch.save_state()
         print(f"durumdaki dosyalar: {nam.paths(ch.slots[0].state)}")
-        diff = float(np.max(np.abs(wet - dry)))
-        print(f"modelsiz seviye {rms_db(dry):.1f} dB, modelli {rms_db(wet):.1f} dB, en büyük fark {diff:.3f}")
+        # An amp model changes the sound far more than two runs without a model differ.
+        noise = float(np.sqrt(np.mean((dry2 - dry) ** 2))) + 1e-9
+        change = float(np.sqrt(np.mean((wet - dry2) ** 2)))
+        print(f"modelsiz seviye {rms_db(dry2):.1f} dB, modelli {rms_db(wet):.1f} dB, "
+              f"değişim modelsiz farkın {change / noise:.0f} katı")
         print(f"blok başına {ms:.2f} ms (bütçe {BLOCK / SR * 1000:.1f} ms)")
-        print("model çalışıyor" if diff > 1e-3 else "UYARI: model sesi değiştirmedi")
+        loaded = abs(rms_db(wet) - rms_db(dry2)) > 1.0 or change > 10 * noise
+        print("model çalışıyor" if loaded else "UYARI: model sesi değiştirmedi, model yüklenmemiş")
 
         os.kill(ch.pid, KILL)
         ch.process(x[:, :BLOCK])

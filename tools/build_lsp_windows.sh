@@ -39,7 +39,7 @@ cp plugins.mk plugins.mk.orig
 
 echo "$GROUPS" | while IFS=: read -r name mods; do
     [ -n "$name" ] || continue
-    [ -d "$OUT/bundles/lsp-$name.vst3" ] && continue  # already built: delete it to rebuild
+    [ -e "$OUT/bundles/lsp-$name.vst3" ] && continue  # already built: delete it to rebuild
     echo "== lsp-$name: $mods"
     {
         sed -n '1,/^PLUGIN_DEPENDENCIES/p' plugins.mk.orig | sed '$d'
@@ -68,15 +68,16 @@ echo "$GROUPS" | while IFS=: read -r name mods; do
     make -j"$(nproc)" > "$OUT/build-$name.log" 2>&1
     make install > /dev/null
 
-    src="$OUT/install/lib/vst3/lsp-plugins.vst3"
+    # pedalboard's Windows build opens a .vst3 only as a single file, not as a bundle
+    # folder, so the plugin binary itself becomes lsp-<group>.vst3.
     dst="$OUT/bundles/lsp-$name.vst3"
     rm -rf "$dst"
-    mv "$src" "$dst"
-    mv "$dst/Contents/x86_64-win/lsp-plugins.vst3" "$dst/Contents/x86_64-win/lsp-$name.vst3"
-    $STRIP --strip-unneeded "$dst/Contents/x86_64-win/lsp-$name.vst3"
-    cp COPYING COPYING.LESSER "$dst/Contents/Resources/"
-    git rev-parse HEAD > "$dst/Contents/Resources/SOURCE_REVISION"
-    if $T-objdump -p "$dst/Contents/x86_64-win/lsp-$name.vst3" | grep -qi "libwinpthread\|libstdc\|libgcc"; then
+    cp "$OUT/install/lib/vst3/lsp-plugins.vst3/Contents/x86_64-win/lsp-plugins.vst3" "$dst"
+    $STRIP --strip-unneeded "$dst"
+    mkdir -p "$OUT/bundles/licenses"
+    cp COPYING COPYING.LESSER "$OUT/bundles/licenses/"
+    git rev-parse HEAD > "$OUT/bundles/licenses/SOURCE_REVISION"
+    if $T-objdump -p "$dst" | grep -qi "libwinpthread\|libstdc\|libgcc"; then
         echo "error: lsp-$name still depends on MinGW runtime DLLs" >&2
         exit 1
     fi

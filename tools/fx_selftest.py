@@ -54,12 +54,32 @@ def find(bundles: dict, name: str) -> Slot:
     raise LookupError(name)
 
 
+def dll_check(bundle: str) -> str:
+    """Loads the plugin binary directly, so Windows names the real reason it cannot load."""
+    name = os.path.basename(bundle)
+    dll = bundle if os.path.isfile(bundle) else os.path.join(bundle, "Contents", "x86_64-win", name)
+    if not os.path.isfile(dll):
+        return f"dosya yok: {dll}"
+    try:
+        import ctypes
+        lib = ctypes.WinDLL(dll) if os.name == "nt" else ctypes.CDLL(dll)
+        return "yüklendi, GetPluginFactory " + ("var" if hasattr(lib, "GetPluginFactory") else "YOK")
+    except OSError as e:
+        return f"yüklenemedi: {e}"
+
+
 def scan(folder: str) -> dict:
     import pedalboard
     found = {}
-    for path in sorted(glob.glob(os.path.join(folder, "*.vst3"))):
+    # JUCE only opens absolute paths; a relative one fails as "unsupported plugin format".
+    for path in sorted(glob.glob(os.path.join(os.path.abspath(folder), "*.vst3"))):
         t0 = time.perf_counter()
-        names = pedalboard.VST3Plugin.get_plugin_names_for_file(path)
+        try:
+            names = pedalboard.VST3Plugin.get_plugin_names_for_file(path)
+        except ImportError as e:
+            say(f"{os.path.basename(path)}: tarama başarısız: {e}")
+            say(f"  DLL testi: {dll_check(path)}")
+            continue
         say(f"{os.path.basename(path)}: {len(names)} eklenti, tarama {time.perf_counter() - t0:.2f} s")
         found[path] = names
     return found
@@ -153,6 +173,11 @@ def main() -> None:
     import platform
     say(f"{platform.platform()} | Python {platform.python_version()} | pedalboard {pedalboard.__version__}")
     bundles = scan(folder)
+    if not bundles:
+        say("hiç paket taranamadı, test durdu")
+        with open(report, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        return
 
     def vocal():
         return [find(bundles, "Parametric Equalizer x8 Stereo"), find(bundles, "Compressor Stereo"),

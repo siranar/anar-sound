@@ -17,7 +17,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from studio.fx import airwindows  # noqa: E402
-from studio.fx.host import SPARES, ChainProcess, Slot  # noqa: E402
+from studio.fx.host import SPARES, ChainProcess, Slot, plugin_file  # noqa: E402
 
 SR = 44100
 BLOCK = 2048
@@ -73,10 +73,13 @@ def scan(folder: str) -> dict:
     import pedalboard
     found = {}
     # JUCE only opens absolute paths; a relative one fails as "unsupported plugin format".
-    for path in sorted(glob.glob(os.path.join(os.path.abspath(folder), "**", "*.vst3"), recursive=True)):
+    paths = sorted(glob.glob(os.path.join(os.path.abspath(folder), "**", "*.vst3"), recursive=True))
+    # A bundle folder and the binary inside it both end in .vst3; keep only the outer name.
+    paths = [p for p in paths if not any(p != q and p.startswith(q + os.sep) for q in paths)]
+    for path in paths:
         t0 = time.perf_counter()
         try:
-            names = pedalboard.VST3Plugin.get_plugin_names_for_file(path)
+            names = pedalboard.VST3Plugin.get_plugin_names_for_file(plugin_file(path))
         except ImportError as e:
             say(f"{os.path.basename(path)}: tarama başarısız: {e}")
             say(f"  DLL testi: {dll_check(path)}")

@@ -5,6 +5,7 @@ Audio moves through a shared memory block; the pipe carries only short commands.
 from __future__ import annotations
 
 import multiprocessing as mp
+import os
 import threading
 import time
 from dataclasses import dataclass, field
@@ -31,12 +32,23 @@ def _load(slot: Slot):
     if slot.path.startswith("builtin:"):
         plugin = getattr(pedalboard, slot.path.split(":", 1)[1])()
     else:
-        plugin = pedalboard.load_plugin(slot.path, plugin_name=slot.name)
+        plugin = pedalboard.load_plugin(plugin_file(slot.path), plugin_name=slot.name)
         if slot.state:
             plugin.preset_data = slot.state
     for name, value in slot.params.items():
         setattr(plugin, name, value)
     return plugin
+
+
+def plugin_file(path: str) -> str:
+    """pedalboard on Windows opens a .vst3 only as a single file. Official installers ship
+    bundle folders, so a folder is turned into the plugin binary inside it."""
+    path = os.path.abspath(path)
+    if os.name == "nt" and os.path.isdir(path):
+        inner = os.path.join(path, "Contents", "x86_64-win", os.path.basename(path))
+        if os.path.isfile(inner):
+            return inner
+    return path
 
 
 def _plain(value):

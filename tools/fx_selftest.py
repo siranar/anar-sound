@@ -16,6 +16,7 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from studio.fx import airwindows  # noqa: E402
 from studio.fx.host import SPARES, ChainProcess, Slot  # noqa: E402
 
 SR = 44100
@@ -72,7 +73,7 @@ def scan(folder: str) -> dict:
     import pedalboard
     found = {}
     # JUCE only opens absolute paths; a relative one fails as "unsupported plugin format".
-    for path in sorted(glob.glob(os.path.join(os.path.abspath(folder), "*.vst3"))):
+    for path in sorted(glob.glob(os.path.join(os.path.abspath(folder), "**", "*.vst3"), recursive=True)):
         t0 = time.perf_counter()
         try:
             names = pedalboard.VST3Plugin.get_plugin_names_for_file(path)
@@ -88,6 +89,7 @@ def scan(folder: str) -> dict:
 def test_each(bundles: dict) -> None:
     blk = tone(1)[:, :BLOCK]
     failed = []
+    costs = []
     total = 0
     for path, names in bundles.items():
         for name in names:
@@ -100,14 +102,70 @@ def test_each(bundles: dict) -> None:
             load_s = time.perf_counter() - t0
             y = ch.process(blk, timeout=5.0)
             ok = ch._ready.is_set() and not events and np.isfinite(y).all()
+            ms = run_ms(ch, blk) if ok else None
             ch.close()
             if not ok:
                 failed.append(f"{name} ({os.path.basename(path)}) olaylar={events}")
-            elif load_s > 2.0:
+                continue
+            costs.append((ms, name))
+            if load_s > 2.0:
                 say(f"  yavaş açılış: {name} {load_s:.1f} s")
     say(f"[tek tek] {total} eklenti denendi, {len(failed)} sorunlu")
     for f in failed:
         say(f"  sorunlu: {f}")
+    report_costs(costs, "eklenti")
+
+
+def run_ms(ch: ChainProcess, blk: np.ndarray, n: int = 20) -> float:
+    """Average time per block over n blocks: the basis of the light / medium / heavy label."""
+    t0 = time.perf_counter()
+    for _ in range(n):
+        ch.process(blk, timeout=5.0)
+    return (time.perf_counter() - t0) * 1000 / n
+
+
+def report_costs(costs: list, what: str) -> None:
+    if not costs:
+        return
+    costs.sort(reverse=True)
+    heavy = [c for c in costs if c[0] > 5.0]
+    medium = [c for c in costs if 1.0 < c[0] <= 5.0]
+    say(f"[yük] {what}: {len(costs) - len(heavy) - len(medium)} hafif (<1 ms), "
+        f"{len(medium)} orta (1-5 ms), {len(heavy)} ağır (>5 ms) blok başına")
+    for ms, name in costs[:10]:
+        say(f"  en ağır: {name} {ms:.2f} ms")
+
+
+def test_airwindows(path: str) -> None:
+    """Runs every Airwindows algorithm for 20 blocks. A crash starts a fresh process."""
+    blk = tone(1)[:, :BLOCK]
+    names = list(airwindows.catalog())
+    events: list = []
+    ch = None
+    failed, costs = [], []
+    for name in names:
+        if ch is None or ch.disabled or not ch._ready.is_set():
+            if ch is not None:
+                ch.close()
+            events.clear()
+            ch = ChainProcess([Slot(path)], sr=SR, on_event=lambda k, i, ev=events: ev.append(k))
+            ch.save_state()
+            base = ch.slots[0].state
+        events.clear()
+        ch.set_state(0, airwindows.select(base, name))
+        y = ch.process(blk, timeout=5.0)
+        if events or not ch._ready.is_set() or not np.isfinite(y).all():
+            failed.append(f"{name} olaylar={list(events)}")
+            ch.close()
+            ch = None
+            continue
+        costs.append((run_ms(ch, blk), f"Airwindows {name}"))
+    if ch is not None:
+        ch.close()
+    say(f"[Airwindows] {len(names)} algoritma denendi, {len(failed)} sorunlu")
+    for f in failed:
+        say(f"  sorunlu: {f}")
+    report_costs(costs, "Airwindows algoritması")
 
 
 def time_chain(slots: list[Slot], label: str) -> None:
@@ -188,11 +246,20 @@ def main() -> None:
         return [find(bundles, "Multiband Compressor Stereo x8"), find(bundles, "Limiter Stereo")]
 
     try:
-        time_chain(vocal(), "vokal zinciri, 5 efekt")
-        time_chain(master(), "master zinciri, 2 efekt")
-        test_crash(vocal())
-        test_parallel(16, vocal)
+        try:
+            vocal()
+            has_lsp = True
+        except LookupError:
+            has_lsp = False
+        if has_lsp:
+            time_chain(vocal(), "vokal zinciri, 5 efekt")
+            time_chain(master(), "master zinciri, 2 efekt")
+            test_crash(vocal())
+            test_parallel(16, vocal)
         test_each(bundles)
+        for path in bundles:
+            if os.path.basename(path).startswith("Airwindows Consolidated"):
+                test_airwindows(path)
     finally:
         SPARES.close()
         with open(report, "w", encoding="utf-8") as f:

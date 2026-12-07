@@ -40,11 +40,28 @@ def _load(slot: Slot):
 
 
 def _plain(value):
-    """pedalboard wraps parameter values in types that cannot cross a process boundary."""
+    """pedalboard wraps parameter values in types that cannot cross a process boundary.
+    Some plugins return display text that pedalboard cannot read as a number; that stays text."""
     for kind in (bool, float, str):
-        if isinstance(value, kind):
-            return kind(value)
-    return str(value)
+        try:
+            if isinstance(value, kind):
+                return kind(value)
+        except (TypeError, ValueError):
+            break
+    try:
+        return str(value)
+    except Exception:
+        return None
+
+
+def _params(p) -> dict:
+    out = {}
+    for k in getattr(p, "parameters", {}):
+        try:
+            out[k] = _plain(getattr(p, k))
+        except (TypeError, ValueError):
+            out[k] = None
+    return out
 
 
 def _worker(conn):
@@ -126,11 +143,14 @@ def _handle(msg, plugins, bypass, mono, carry, buf, channels, sr):
     elif op == "bypass":
         bypass[msg[1]] = bool(msg[2])
         return ("ok",)
+    elif op == "set_state":
+        _, index, blob = msg
+        plugins[index].preset_data = blob
+        return ("ok", _params(plugins[index]))
     elif op == "state":
         return ("ok", [getattr(p, "preset_data", None) for p in plugins])
     elif op == "params":
-        return ("ok", [{k: _plain(getattr(p, k)) for k in getattr(p, "parameters", {})}
-                       for p in plugins])
+        return ("ok", [_params(p) for p in plugins])
     elif op == "reset":
         for p in plugins:
             p.reset()
@@ -353,6 +373,14 @@ class ChainProcess:
     def set_param(self, index: int, name: str, value) -> None:
         self.slots[index].params[name] = value
         self.command("set", index, name, value)
+
+    def set_state(self, index: int, blob: bytes) -> dict | None:
+        """Loads a preset blob into one plugin (also how the Airwindows algorithm is picked).
+        Returns the plugin's parameters afterwards, since their names can change."""
+        self.slots[index].state = blob
+        self.slots[index].params.clear()
+        reply = self.command("set_state", index, blob)
+        return reply[1] if reply else None
 
     def save_state(self) -> None:
         """Copies each plugin's own preset blob into the slots, so a restart restores it."""

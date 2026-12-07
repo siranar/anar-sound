@@ -9,24 +9,9 @@ import os
 import re
 import struct
 
+from . import vstpreset
+
 CATALOG = os.path.join(os.path.dirname(__file__), "airwindows.json")
-HEADER = 48  # "VST3", version, class id (32 chars), offset of the chunk list
-
-
-def _chunks(blob: bytes) -> tuple[int, list[tuple[bytes, int, int]]]:
-    if blob[:4] != b"VST3":
-        raise ValueError("not a VST3 preset")
-    list_at = struct.unpack_from("<q", blob, 40)[0]
-    if blob[list_at:list_at + 4] != b"List":
-        raise ValueError("chunk list missing")
-    count = struct.unpack_from("<i", blob, list_at + 4)[0]
-    entries = []
-    for i in range(count):
-        at = list_at + 8 + i * 20
-        cid = blob[at:at + 4]
-        offset, size = struct.unpack_from("<qq", blob, at + 4)
-        entries.append((cid, offset, size))
-    return list_at, entries
 
 
 @functools.cache
@@ -43,21 +28,8 @@ def current(blob: bytes) -> str | None:
 
 def select(blob: bytes, name: str) -> bytes:
     """Returns the state blob with the algorithm set to `name` (e.g. "Pressure5")."""
-    _, entries = _chunks(blob)
-    out = bytearray(blob[:HEADER])
-    placed = []
-    for cid, offset, size in entries:
-        data = blob[offset:offset + size]
-        if cid == b"Comp":
-            data = _rename(data, name, [p["default"] for p in catalog()[name]["params"]])
-        placed.append((cid, len(out), len(data)))
-        out += data
-    list_at = len(out)
-    out += b"List" + struct.pack("<i", len(placed))
-    for cid, offset, size in placed:
-        out += cid + struct.pack("<qq", offset, size)
-    struct.pack_into("<q", out, 40, list_at)
-    return bytes(out)
+    defaults = [p["default"] for p in catalog()[name]["params"]]
+    return vstpreset.replace_component(blob, _rename(vstpreset.component(blob), name, defaults))
 
 
 def _rename(comp: bytes, name: str, defaults: list[float]) -> bytes:

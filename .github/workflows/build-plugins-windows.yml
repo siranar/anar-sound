@@ -1,0 +1,93 @@
+# Builds open-source effect plugins for Windows from their official source.
+# These two need MSVC: NAM uses iPlug2, Surge uses JUCE 8. The others
+# (LSP, Dragonfly, Airwindows) are cross-built with MinGW, see tools/plugin-builds.
+name: Build plugins (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [studio-fx-prototype]
+    paths: [.github/workflows/build-plugins-windows.yml]
+
+jobs:
+  nam:
+    name: Neural Amp Modeler ${{ matrix.ref }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [v0.7.14, v0.8.0]
+    steps:
+      - name: Check out NAM
+        uses: actions/checkout@v4
+        with:
+          repository: sdatkinson/NeuralAmpModelerPlugin
+          ref: ${{ matrix.ref }}
+          submodules: recursive
+
+      - name: Get VST3 SDK and prebuilt libraries
+        shell: bash
+        run: |
+          (cd iPlug2/Dependencies/IPlug && ./download-iplug-sdks.sh)
+          (cd iPlug2/Dependencies && ./download-prebuilt-libs.sh)
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build
+        shell: pwsh
+        run: |
+          cd NeuralAmpModeler\scripts
+          .\makedist-win.bat full zip
+
+      - name: Collect
+        shell: pwsh
+        run: |
+          $out = "out\NeuralAmpModeler"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item -Recurse "NeuralAmpModeler\build-win\NeuralAmpModeler.vst3" $out
+          Copy-Item LICENSE $out
+          git rev-parse HEAD | Out-File -Encoding ascii "$out\SOURCE_REVISION"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NeuralAmpModeler-${{ matrix.ref }}-win64
+          path: out
+
+  surge-fx:
+    name: Surge XT Effects 1.3.4
+    runs-on: windows-latest
+    steps:
+      - name: Check out Surge
+        uses: actions/checkout@v4
+        with:
+          repository: surge-synthesizer/surge
+          ref: release_xt_1.3.4
+          submodules: recursive
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure
+        shell: pwsh
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build --target surge-fx_VST3 --parallel
+
+      - name: Collect
+        shell: pwsh
+        run: |
+          $out = "out\SurgeXTEffects"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $bundle = Get-ChildItem build -Recurse -Directory -Filter "Surge XT Effects.vst3" | Select-Object -First 1
+          if (-not $bundle) { throw "Surge XT Effects.vst3 not found" }
+          Copy-Item -Recurse $bundle.FullName $out
+          Copy-Item LICENSE $out
+          git rev-parse HEAD | Out-File -Encoding ascii "$out\SOURCE_REVISION"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SurgeXTEffects-1.3.4-win64
+          path: out

@@ -77,6 +77,10 @@ jobs:
 
       - name: Build
         shell: pwsh
+        env:
+          # Newer MSVC warns in the 1.3.4 LuaJIT sources, which build with /WX.
+          # _CL_ is appended after the project's own flags, so /WX- wins.
+          _CL_: /WX-
         run: cmake --build build --target surge-fx_VST3 --parallel
 
       - name: Collect

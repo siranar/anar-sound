@@ -46,7 +46,6 @@
  "uv (kurulum)": "uv (installation)",
  "NSIS (kurulum programı)": "NSIS (setup program)",
  "NSIS geliştiricileri": "NSIS developers",
- "IBM Plex Sans / Serif (yazı tipi)": "IBM Plex Sans / Serif (typeface)",
  "Vokal": "Vocals",
  "Davul": "Drums",
  "Bas": "Bass",
@@ -394,5 +393,8 @@
  "{0} dosya, yaklaşık {1}.|1": "{0} file, about {1}.",
  "{0} değişiklik uygulanmadı|1": "{0} change not applied",
  "{0} şarkı|1": "{0} song",
- "{0} stem kaydedildi: {1}|1": "{0} stem saved: {1}"
+ "{0} stem kaydedildi: {1}|1": "{0} stem saved: {1}",
+ "Outfit (yazı tipi)": "Outfit (typeface)",
+ "Figtree (yazı tipi)": "Figtree (typeface)",
+ "Outfit Projesi yazarları": "The Outfit Project authors"
 }

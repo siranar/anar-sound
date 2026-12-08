@@ -6,8 +6,8 @@ from pathlib import Path
 from PySide6.QtGui import QColor, QFontDatabase
 
 FONT_DIR = Path(__file__).parent / "fonts"
-SANS = "IBM Plex Sans"
-SERIF = "IBM Plex Serif"
+SANS = "Figtree"
+HEAD = "Outfit"  # headings and window titles
 
 LIGHT = {
     "paper": "#F6F3EC", "sheet": "#FFFDF8", "ink": "#1C1B19", "soft": "#6E6A62", "faint": "#B9B1A1",
@@ -127,11 +127,11 @@ QLabel {{ background: transparent; }}
 QLabel#Soft, QLabel#Muted {{ color: {p['soft']}; font-size: 12px; }}
 QLabel#Body {{ color: {p['ink']}; }}
 QLabel#AppName {{ font-size: 15px; font-weight: 600; }}
-QLabel#ProjectName {{ font-family: '{SERIF}'; font-size: 21px; font-weight: 600; }}
+QLabel#ProjectName {{ font-family: '{HEAD}'; font-size: 21px; font-weight: 600; }}
 QLabel#ProjectName[empty="true"] {{ color: {p['soft']}; }}
-QLabel#WindowTitle {{ font-family: '{SERIF}'; font-size: 22px; font-weight: 500; }}
-QLabel#SectionTitle {{ font-family: '{SERIF}'; font-size: 18px; font-weight: 500; }}
-QLabel#Hero {{ font-family: '{SERIF}'; font-size: 30px; font-weight: 500; }}
+QLabel#WindowTitle {{ font-family: '{HEAD}'; font-size: 22px; font-weight: 500; }}
+QLabel#SectionTitle {{ font-family: '{HEAD}'; font-size: 18px; font-weight: 500; }}
+QLabel#Hero {{ font-family: '{HEAD}'; font-size: 30px; font-weight: 500; }}
 QLabel#SongTitle {{ font-size: 15px; font-weight: 600; }}
 QLabel#FieldLabel {{ color: {p['soft']}; }}
 QLabel#CardLabel {{ color: {p['soft']}; font-size: 12px; }}
@@ -147,7 +147,7 @@ QLabel#Group {{ color: {p['soft']}; font-size: 12px; padding: 16px 16px 6px 16px
 QLabel#DetailHeading {{ font-weight: 600; }}
 QLabel#WarnBox {{ background: {p['sheet']}; border: none; border-top: 1px solid {p['accent']}; padding: 12px 14px; }}
 QLabel#ChannelName {{ font-weight: 600; }}
-QLabel#Owner {{ font-family: '{SERIF}'; font-size: 30px; font-weight: 600; }}
+QLabel#Owner {{ font-family: '{HEAD}'; font-size: 30px; font-weight: 600; }}
 
 QFrame#TopRow {{ background: transparent; border-bottom: 1px solid {p['rule']}; }}
 QFrame#TransportRow {{ background: transparent; border-bottom: 1px solid {p['ink']}; }}

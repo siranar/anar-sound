@@ -1,6 +1,6 @@
 """Builds the image files from the logo: app icon, splash screens, installer bitmaps.
 
-Run on a machine with rsvg-convert and Pillow, with IBM Plex installed as a system font:
+Run on a machine with rsvg-convert and Pillow, with Outfit and Figtree installed as system fonts:
     python tools/make_assets.py
 The results are committed, so this is only needed when the logo or the splash changes.
 """
@@ -82,10 +82,10 @@ def splash_svg(p: dict, step: int, lang: str) -> str:
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
 <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" fill="{p["paper"]}" stroke="{p["ink"]}"/>
 <g transform="translate(40 36) scale(0.3333)">{mark(p["ink"], p["accent"])}</g>
-<text x="94" y="68" font-family="IBM Plex Serif" font-weight="600" font-size="30" fill="{p["ink"]}">ANAR Sound</text>
-<text x="40" y="112" font-family="IBM Plex Sans" font-size="14" fill="{p["soft"]}">{version}</text>
-<text x="40" y="250" font-family="IBM Plex Sans" font-size="12" fill="{p["soft"]}">{text}</text>
-<text x="{w - 40}" y="250" text-anchor="end" font-family="IBM Plex Sans" font-size="12" fill="{p["soft"]}">{step} / {len(steps)}</text>
+<text x="94" y="68" font-family="Outfit" font-weight="600" font-size="30" fill="{p["ink"]}">ANAR Sound</text>
+<text x="40" y="112" font-family="Figtree" font-size="14" fill="{p["soft"]}">{version}</text>
+<text x="40" y="250" font-family="Figtree" font-size="12" fill="{p["soft"]}">{text}</text>
+<text x="{w - 40}" y="250" text-anchor="end" font-family="Figtree" font-size="12" fill="{p["soft"]}">{step} / {len(steps)}</text>
 <rect x="40" y="259" width="{w - 80}" height="2" fill="{p["rule"]}"/>
 <rect x="40" y="259" width="{(w - 80) * frac:.1f}" height="2" fill="{p["ink"]}"/>
 </svg>'''
@@ -110,7 +110,7 @@ def make_installer():
     side = (f'<svg xmlns="http://www.w3.org/2000/svg" width="164" height="314" viewBox="0 0 164 314">'
             f'<rect width="164" height="314" fill="{p["paper"]}"/><rect x="163" width="1" height="314" fill="{p["rule"]}"/>'
             f'<g transform="translate(40 64) scale(0.7)">{mark(p["ink"], p["accent"])}</g>'
-            f'<text x="82" y="182" text-anchor="middle" font-family="IBM Plex Serif" font-weight="600" font-size="20" fill="{p["ink"]}">ANAR Sound</text>'
+            f'<text x="82" y="182" text-anchor="middle" font-family="Outfit" font-weight="600" font-size="20" fill="{p["ink"]}">ANAR Sound</text>'
             f'<rect x="22" y="288" width="120" height="1" fill="{p["rule"]}"/></svg>')
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="150" height="57" viewBox="0 0 150 57">'
             f'<rect width="150" height="57" fill="{p["paper"]}"/>'

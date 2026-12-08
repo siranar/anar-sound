@@ -49,7 +49,8 @@ CREDITS = [
         ("Qt / PySide6", "The Qt Company", "LGPL-3.0", "https://www.qt.io/qt-for-python"),
         (tr("uv (kurulum)"), "Astral Software", "MIT / Apache-2.0", "https://github.com/astral-sh/uv"),
         (tr("NSIS (kurulum programı)"), tr("NSIS geliştiricileri"), "zlib/libpng", "https://nsis.sourceforge.io"),
-        (tr("IBM Plex Sans / Serif (yazı tipi)"), "IBM, Mike Abbink, Bold Monday", "OFL-1.1", "https://github.com/IBM/plex"),
+        (tr("Outfit (yazı tipi)"), tr("Outfit Projesi yazarları"), "OFL-1.1", "https://github.com/Outfitio/Outfit-Fonts"),
+        (tr("Figtree (yazı tipi)"), "Erik Kennedy", "OFL-1.1", "https://github.com/erikdkennedy/figtree"),
         ("Phosphor Icons", "Helena Zhang, Tobias Fried", "MIT", "https://phosphoricons.com"),
     ]),
 ]

@@ -53,7 +53,8 @@ Model ağırlıkları programla dağıtılmaz; ilk kullanımda hazırlayanların
 | [PyTorch](https://pytorch.org) | PyTorch Foundation | BSD-3-Clause |
 | [NumPy](https://numpy.org) | NumPy geliştiricileri | BSD-3-Clause |
 | [Qt / PySide6](https://www.qt.io/qt-for-python) | The Qt Company | LGPL-3.0 |
-| [IBM Plex Sans / Serif (yazı tipi, programla gelir)](https://github.com/IBM/plex) | IBM, Mike Abbink, Bold Monday | OFL-1.1 (bkz. `studio/fonts/OFL.txt`) |
+| [Outfit (yazı tipi, programla gelir)](https://github.com/Outfitio/Outfit-Fonts) | The Outfit Project Authors | OFL-1.1 (bkz. `studio/fonts/OFL-Outfit.txt`) |
+| [Figtree (yazı tipi, programla gelir)](https://github.com/erikdkennedy/figtree) | Erik Kennedy, The Figtree Project Authors | OFL-1.1 (bkz. `studio/fonts/OFL-Figtree.txt`) |
 | [uv (kurulum)](https://github.com/astral-sh/uv) | Astral Software | MIT / Apache-2.0 |
 | [NSIS (kurulum programı)](https://nsis.sourceforge.io) | NSIS geliştiricileri | zlib/libpng |
 | [Phosphor Icons](https://phosphoricons.com) | Helena Zhang, Tobias Fried | MIT |

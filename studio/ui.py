@@ -783,7 +783,7 @@ class DropOverlay(QWidget):
         p.fillRect(r, QColor(theme.P["sheet"]))
         p.setPen(QPen(QColor(theme.P["accent"]), 2))
         p.drawRect(r)
-        f = QFont(theme.SERIF)
+        f = QFont(theme.HEAD)
         f.setPixelSize(30)
         f.setWeight(QFont.Medium)
         p.setFont(f)

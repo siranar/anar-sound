@@ -41,23 +41,24 @@ Değerler `studio/theme.py` içindeki tek tabloda tutulur; kodda sabit renk yaz�
 
 ## 3. Yazı
 
-- **IBM Plex Sans** (400, 500, 600): bütün arayüz.
-- **IBM Plex Serif** (500): yalnızca şarkı adı ve pencere başlıkları.
+- **Figtree** (400, 500, 600): bütün arayüz.
+- **Outfit** (500, 600): yalnızca şarkı adı, pencere ve bölüm başlıkları.
+- İkisi de düz, süssüz sans; başlık ile gövde ağırlıkla ve boyla ayrılır.
 - Rakamlar her yerde `tabular`.
 - Büyük harfle yazılmış, harf aralığı açılmış etiket yok; etiketler cümle düzeninde, bir boy küçük.
 - Fontlar program içinde gelir (OFL lisansı), sistemde kurulu olması gerekmez.
 
 | Rol | Boy / ağırlık |
 |---|---|
-| Proje adı (üst çubuk) | Serif 21 / 600 |
-| Şarkı adı (şarkı kartı) | Sans 15 / 600 |
-| Boş ekran başlığı | Serif 30 / 500 |
-| Pencere başlığı | Serif 22 / 500 |
-| Büyük değer (kart: tempo, ton, başlangıç) | Sans 24 / 500, tabular |
-| Süre (üst çubuk) | Sans 26 / 500, tabular |
-| Gövde, düğme | Sans 14 / 400 (düğme 500) |
-| Etiket | Sans 12 / 400, `soft` |
-| Cetvel | Sans 11 / 400, `soft`, tabular |
+| Proje adı (üst çubuk) | Outfit 21 / 600 |
+| Şarkı adı (şarkı kartı) | Figtree 15 / 600 |
+| Boş ekran başlığı | Outfit 30 / 500 |
+| Pencere başlığı | Outfit 22 / 500 |
+| Büyük değer (kart: tempo, ton, başlangıç) | Figtree 24 / 500, tabular |
+| Süre (üst çubuk) | Figtree 26 / 500, tabular |
+| Gövde, düğme | Figtree 14 / 400 (düğme 500) |
+| Etiket | Figtree 12 / 400, `soft` |
+| Cetvel | Figtree 11 / 400, `soft`, tabular |
 
 ## 4. Ölçüler
 
@@ -119,11 +120,32 @@ Gradyan, gölge, cam/bulanıklık, kart içinde kart, solda renkli şerit, emoji
 
 Tasarım tuvali: "Stem Studio · Tasarım yönleri" (Claude Design). Her bölümde seçilen:
 
-1. **Üst çubuk (B):** İki satır. Üstte logo ve "ANAR Sound", metin menüsü (Şarkı ekle, Proje, Dışa aktar, Araç Paneli), ince ayırıcı, proje adı (Serif 21/600, uzunsa sonu "…"), sağda Kalite / Performans. Altta oynatma tuşları (oynat 44 px yuvarlak), düzenlenebilir büyük süre, ince çizgi ve yuvarlak tutamaklı konum çubuğu, yakınlaştırma, Ana ses. Alt kenar 1 px `ink`.
+1. **Üst çubuk (B):** İki satır. Üstte logo ve "ANAR Sound", metin menüsü (Şarkı ekle, Proje, Dışa aktar, Araç Paneli), ince ayırıcı, proje adı (Outfit 21/600, uzunsa sonu "…"), sağda Kalite / Performans. Altta oynatma tuşları (oynat 44 px yuvarlak), düzenlenebilir büyük süre, ince çizgi ve yuvarlak tutamaklı konum çubuğu, yakınlaştırma, Ana ses. Alt kenar 1 px `ink`.
 2. **Şarkı kartı (C):** Solda şarkı adı ve stem sayısı, ardından Tempo / Ton / Başlangıç büyük değerleri; tıklayınca küçük düzenleme penceresi açılır. Değişen değer `accent`. Sağda durum çizgisi, "N değişiklik uygulanmadı", Sıfırla, Uygula ve ikon tuşları.
 3. **Kanal (B):** 76 px. Renk işareti ve ad; altında dB yazısı (tıklayınca yazılır) ve 0 dB çentikli sürgü; sağda 30 px pan düğmesi, M, S. Sağ tık: kanalı dışa aktar.
 4. **Dalga formu:** Uzakta tek renk, pürüzsüz dolu zarf, zemin kâğıt. 40 saniye ve daha yakında şerit stemin açık tonunu alır, üstte 14 px koyu bant, dalga örneklerden çizilir ve canlı tonda, ortada ince sıfır çizgisi. Sol / sağ ayrımı yok.
-5. **Araç Paneli (B):** Ayrı pencere. Solda "Vokal" ve "Analiz ve çalma" grupları, her satırda durum (Açık / Kapalı / Kurulu değil) ve anahtar; sağda Serif başlık, açıklama, "Nasıl kullanılır", seçenekler, üst kenarı `accent` uyarı kutusu.
+5. **Araç Paneli (B):** Ayrı pencere. Solda "Vokal" ve "Analiz ve çalma" grupları, her satırda durum (Açık / Kapalı / Kurulu değil) ve anahtar; sağda Outfit başlık, açıklama, "Nasıl kullanılır", seçenekler, üst kenarı `accent` uyarı kutusu.
 6. **Pencereler:** Parça seçimi (üç seçenek alt alta, "Kendim seçeyim"de onay kutuları; seçili kutu düz `ink` dolgu, tik yok), Dışa aktar (biçim ve örnekleme yan yana düğmeler), İlerleme ve Tamamlandı (büyük yüzde, kalan süre, 2 px çizgi).
 7. **Boş ekran (A):** Ortada `sheet` zeminli bırakma alanı ve Şarkı ekle; altında son projeler. Dosya sürüklenince alan 2 px `accent` çerçeveyle "Bırak, eklensin" der. Açılışta ayrı süreçte çalışan açılış penceresi adımları gösterir.
 8. **Logo ve kurulum:** Logo "Dilim": dört banda bölünmüş daire, ikinci bant `accent` ve sağa kaymış. Uygulama ikonu kâğıt zeminde bu işaret. Kurulum programı Windows pencereleri; solda ve üstte kâğıt renginde logolu görseller.
+
+## 10. Açılış ekranı
+
+Program açılınca hangi stüdyonun kullanılacağı sorulur. Bu ekran iki stüdyodan da ayrı, kendi temasıyla durur. Tasarım tuvali: "Mix & Master Studio · Tasarım yönleri", seçilen: "Açılış ekranı · seçilen".
+
+| Token | Değer | Kullanım |
+|---|---|---|
+| `paper` | `#273338` | Zemin |
+| `sheet` | `#2F3F44` | Stüdyo kartları |
+| `ink` | `#EEF0E6` | Ana yazı (11.3:1) |
+| `soft` | `#B2BDAE` | İkincil yazı, etiketler (6.7:1) |
+| `rule` | `#41554F` | Ayırıcı çizgiler |
+| `accent` | `#9CB080` | Simgeler, seçili kartın çerçevesi, "Aç" (5.5:1) |
+| `on-accent` | `#1D2629` | Vurgu zemininde yazı |
+
+Kaynak palet: colorhunt.co/palette/9cb0806187642b5748273338 ("Orman").
+
+- İki büyük kart: Stem Studio ve Mix & Master Studio. Köşe 12 px; etiket hapları tam yuvarlak.
+- Simgeler Phosphor: Stem Studio `stack` (duotone), Mix & Master `equalizer` (light), 72 px, `accent` renginde.
+- "Aç" düğmesinin zemini ve çerçevesi yok. İmleç kartın üzerine gelince ya da kart klavye odağı alınca yazı `accent` olur ve etrafında yumuşak bir gölge belirir: `0 0 0 1px` %45 `accent`, `0 6px 20px` %35 siyah, `0 0 18px` %22 `accent`; 180 ms. **Gölge yalnızca bu ekranda kullanılır**; 8. bölümdeki "gölge yok" kuralı stüdyolar için geçerlidir.
+- Altında son projeler; en altta bilgi satırı: stüdyolar arasında üst çubuktaki geçişle dilediğin zaman dolaşılabilir.
